@@ -14,6 +14,10 @@ clock=pygame.time.Clock()
 g=500
 dt=1/50
 radius=20
+
+score=0
+fin=False
+
 class bird:
     def __init__(self,x,y,vy):
         self.x=x
@@ -24,40 +28,47 @@ class bird:
         self.vy+=g*dt
         self.y+=self.vy*dt
     
-    def collision(self,p):
+    def collision(self,p,score):
         if self.y+radius>580 :
-                self.vy=0
-                self.y=580-radius
-                game_over=font.render("GAME OVER",True,(0,0,0))
-                screen.blit(game_over,(300,300))
-                pygame.display.update()
-                pygame.time.delay(2400)
-                return False
+            self.vy=0
+            self.y=580-radius
+            game_over=font.render("GAME OVER",True,(0,0,0))
+            screen.blit(game_over,(300,300))
+            screen.blit(sc,(300,340))
+            pygame.display.update()
+            pygame.time.delay(2400)
+            return False,score
         
         if self.y-radius<0 :
-                self.vy=0
-                self.y=radius
-                game_over=font.render("GAME OVER",True,(0,0,0))
-                screen.blit(game_over,(300,300))
-                pygame.display.update()
-                pygame.time.delay(2400)
-                return False
-        
-        if self.x+radius-5==p.x and (self.y<p.y or self.y>p.y+p.gap):
+            self.vy=0
+            self.y=radius
             game_over=font.render("GAME OVER",True,(0,0,0))
             screen.blit(game_over,(300,300))
+            screen.blit(sc,(300,340))
             pygame.display.update()
             pygame.time.delay(2400)
-            return False
+            return False,score
         
-        if (self.y-radius<=p.y or self.y+radius>=p.y+p.gap) and (self.x-radius-5>=p.x and self.x-radius-5 <=p.x+p.width):
+        if self.x+radius==p.x and (self.y<p.y or self.y>p.y+p.gap):
             game_over=font.render("GAME OVER",True,(0,0,0))
             screen.blit(game_over,(300,300))
+            screen.blit(sc,(300,340))
             pygame.display.update()
             pygame.time.delay(2400)
-            return False
+            return False,score
         
-        return True
+        if (self.y-radius<=p.y or self.y+radius>=p.y+p.gap) and (self.x-radius>=p.x and self.x-radius<=p.x+p.width):
+            game_over=font.render("GAME OVER",True,(0,0,0))
+            screen.blit(game_over,(300,300))
+            screen.blit(sc,(300,340))
+            pygame.display.update()
+            pygame.time.delay(2400)
+            return False,score
+        
+        if self.x>p.x+p.width:
+            score+=1
+
+        return True,score
     def jump(self):
         self.vy-=50
         self.y+=self.vy*dt
@@ -82,33 +93,48 @@ class pipe:
 
     def reset(self):
         self.y=random.randint(120,400)
-        self.x=800
+        self.x = max(pipe.x for pipe in pipes) + 400
     
 b=bird(100,325,0)
-p=pipe()
+
+pipes=[]
+
+for i in range (3):
+    p=pipe()
+    p.x=800+400*i
+    pipes.append(p)
+
 while run:
+
     for event in pygame.event.get():
         if event.type==pygame.QUIT:
             run=False
+    screen.blit(bg,(0,0))
+    sc=font.render(f"SCORE: {score}",True,(0,0,0))
+    screen.blit(sc,(40,40))
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
         b.jump()
         
-    
-    p.draw()
-    p.move()
+    for p in pipes:
+        p.draw()
+        p.move()
 
-    if p.x+p.width<0:
-        p.reset()
+        if p.x+p.width<0:
+            p.reset()
 
     b.update(g,dt)
     b.draw(screen)
-    run=b.collision(p)
-    
+     
+    for p in pipes:
+        result,score=b.collision(p,score)
+        run=result and run
     
     pygame.display.update()
-    screen.blit(bg,(0,0))
+    
+
+    
 
     clock.tick(60)
 pygame.quit()    
