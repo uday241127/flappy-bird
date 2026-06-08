@@ -43,7 +43,14 @@ class bird:
                 pygame.time.delay(2400)
                 return False
         
-        if :
+        if self.x+radius-5==p.x and (self.y<p.y or self.y>p.y+p.gap):
+            game_over=font.render("GAME OVER",True,(0,0,0))
+            screen.blit(game_over,(300,300))
+            pygame.display.update()
+            pygame.time.delay(2400)
+            return False
+        
+        if (self.y-radius<=p.y or self.y+radius>=p.y+p.gap) and (self.x-radius-5>=p.x and self.x-radius-5 <=p.x+p.width):
             game_over=font.render("GAME OVER",True,(0,0,0))
             screen.blit(game_over,(300,300))
             pygame.display.update()
